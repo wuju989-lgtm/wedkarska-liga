@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wędkarska Liga - Uczciwa Liga Wędkarska</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', system-ui, sans-serif; }
+        .fish-bg { background: linear-gradient(135deg, #0f172a 0%, #164e63 100%); }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white fish-bg min-h-screen">
+    <div class="max-w-5xl mx-auto">
+        <header class="border-b border-white/10 bg-black/50 backdrop-blur-md sticky top-0 z-50">
+            <div class="px-6 py-5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-fish text-4xl text-teal-400"></i>
+                    <div>
+                        <h1 class="text-3xl font-bold">Wędkarska Liga</h1>
+                        <p class="text-teal-400 text-sm -mt-1">Sezon 2026</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-6">
+                    <button onclick="showSection('home')" class="hover:text-teal-400 transition">Start</button>
+                    <button onclick="showSection('feed')" class="hover:text-teal-400 transition">Połowy</button>
+                    <button onclick="showSection('rank')" class="hover:text-teal-400 transition">Ranking</button>
+                    <button onclick="showSection('add-catch')" class="bg-teal-500 hover:bg-teal-600 px-6 py-2 rounded-xl font-medium transition flex items-center gap-2">
+                        <i class="fas fa-camera"></i>
+                        <span>Zgłoś połów</span>
+                    </button>
+                    <button onclick="toggleLogin()" id="loginBtn" class="bg-white text-black px-5 py-2 rounded-xl font-medium">
+                        Zaloguj
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div id="home" class="section p-8">
+            <div class="text-center py-20">
+                <h2 class="text-6xl font-bold mb-6">Witaj w Lidze!</h2>
+                <p class="text-2xl text-teal-300 mb-10">Tylko zdjęcie z miarką = uczciwe punkty</p>
+            </div>
+        </div>
+
+        <div id="feed" class="section hidden p-8">
+            <h2 class="text-3xl font-bold mb-8">Ostatnie połowy</h2>
+            <div id="catches-list" class="space-y-6"></div>
+        </div>
+
+        <div id="rank" class="section hidden p-8">
+            <h2 class="text-3xl font-bold mb-8">Tablica wyników</h2>
+            <div id="ranking-list" class="space-y-4"></div>
+        </div>
+
+        <div id="add-catch" class="section hidden p-8 max-w-2xl mx-auto">
+            <h2 class="text-3xl font-bold mb-8">Zgłoś nowy połów</h2>
+            <div class="bg-white/10 p-8 rounded-3xl">
+                <div class="mb-6">
+                    <label class="block text-sm mb-2">Zdjęcie ryby (z miarką)</label>
+                    <div onclick="fakePhoto()" class="border-2 border-dashed border-teal-400 rounded-2xl h-64 flex items-center justify-center cursor-pointer hover:bg-white/5">
+                        <div class="text-center">
+                            <i class="fas fa-camera text-6xl text-teal-400 mb-3"></i>
+                            <p class="text-teal-400">Kliknij aby zrobić zdjęcie</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm mb-2">Gatunek ryby</label>
+                        <select id="species" class="w-full bg-zinc-900 border border-white/20 rounded-xl p-4">
+                            <option>Karp</option>
+                            <option>Szczupak</option>
+                            <option>Sandacz</option>
+                            <option>Lin</option>
+                            <option>Leszcz</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm mb-2">Długość (cm)</label>
+                        <input id="length" type="number" placeholder="68" class="w-full bg-zinc-900 border border-white/20 rounded-xl p-4 text-2xl">
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <label class="block text-sm mb-2">Metoda połowu (opcjonalnie)</label>
+                    <input id="method" type="text" placeholder="Method Feeder" class="w-full bg-zinc-900 border border-white/20 rounded-xl p-4">
+                </div>
+
+                <button onclick="submitCatch()" class="mt-10 w-full bg-teal-500 hover:bg-teal-600 py-6 rounded-2xl text-xl font-semibold transition">
+                    Zgłoś połów (+ punkty)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isLoggedIn = false;
+        let catches = [];
+
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(section).classList.remove('hidden');
+        }
+
+        function toggleLogin() {
+            isLoggedIn = !isLoggedIn;
+            document.getElementById('loginBtn').textContent = isLoggedIn ? 'Wyloguj' : 'Zaloguj';
+            if (isLoggedIn) alert('✅ Zalogowano jako Janusz123');
+        }
+
+        function fakePhoto() {
+            alert('📸 Aparat otwarty! (symulacja - w prawdziwej apce będzie kamera)');
+        }
+
+        function submitCatch() {
+            if (!isLoggedIn) {
+                alert('Musisz się najpierw zalogować!');
+                return;
+            }
+            
+            const species = document.getElementById('species').value;
+            const length = parseInt(document.getElementById('length').value) || 50;
+            const points = length * 2;
+            
+            catches.unshift({
+                species: species,
+                length: length,
+                points: points,
+                user: "Janusz123",
+                time: "przed chwilą"
+            });
+            
+            alert(`✅ Zgłoszono: ${species} ${length}cm → ${points} punktów!`);
+            showSection('feed');
+        }
+
+        window.onload = () => {
+            showSection('home');
+        };
+    </script>
+</body>
+</html>
